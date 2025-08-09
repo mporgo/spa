@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serenity Spa - Votre Oasis de Bien-être</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sage: '#9CAF88',
+                        ocean: '#7FB3D3',
+                        cream: '#F5F5DC',
+                        sand: '#E6D7C3'
+                    },
+                    fontFamily: {
+                        'serif': ['Playfair Display', 'serif'],
+                        'sans': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .hero-gradient {
+            background: linear-gradient(135deg, rgba(156, 175, 136, 0.9) 0%, rgba(127, 179, 211, 0.8) 100%);
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .blog-card {
+            transition: all 0.3s ease;
+        }
+        
+        .blog-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .service-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 50%;
+            background: #9CAF88;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+            left: 0;
+        }
+
+        .chat-message {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .typing-indicator {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .admin-sidebar {
+            transition: transform 0.3s ease;
+        }
+
+        .admin-sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .notification-badge {
+            animation: bounce 2s infinite;
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-left: 4px solid #9CAF88;
+        }
+    </style>
+</head>
+<body class="font-sans bg-cream text-gray-800">
+    <!-- Admin Login Modal -->
+    <div id="admin-login-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md p-6">
+            <div class="text-center mb-6">
+                <i class="fas fa-shield-alt text-sage text-4xl mb-4"></i>
+                <h2 class="text-2xl font-serif font-bold text-gray-800">Connexion</h2>
+            </div>
+            
+            <form onsubmit="adminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Nom d'utilisateur</label>
+                    <input type="text" id="admin-username" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Mot de passe</label>
+                    <input type="password" id="admin-password" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent">
+                </div>
+                <div class="flex space-x-4">
+                    <button type="submit" class="flex-1 bg-sage text-white py-3 rounded-lg hover:bg-sage/90 transition-colors">
+                        Se connecter
+                    </button>
+                    <button type="button" onclick="closeAdminLogin()" class="flex-1 bg-gray-500 text-white py-3 rounded-lg hover:bg-gray-600 transition-colors">
+                        Annuler
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="hidden fixed inset-0 bg-gray-100 z-40">
+        <!-- Admin Sidebar -->
+        <div id="admin-sidebar" class="admin-sidebar fixed left-0 top-0 h-full w-64 bg-white shadow-lg z-50">
+            <div class="p-6 border-b">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-sage rounded-full flex items-center justify-center">
+                        <i class="fas fa-user-shield text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold">Admin Panel</h3>
+                        <p class="text-sm text-gray-600">Serenity Spa</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="p-4">
+                <ul class="space-y-2">
+                    <li><a href="#" onclick="showAdminSection('dashboard')" class="admin-nav-link active flex items-center space-x-3 p-3 rounded-lg hover:bg-sage/10 transition-colors">
+                        <i class="fas fa-tachometer-alt"></i><span>Tableau de bord</span>
+                    </a></li>
+                    <li><a href="#" onclick="showAdminSection('blog')" class="admin-nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-sage/10 transition-colors">
+                        <i class="fas fa-blog"></i><span>Gestion Blog</span>
+                    </a></li>
+                    <li><a href="#" onclick="showAdminSection('reservations')" class="admin-nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-sage/10 transition-colors">
+                        <i class="fas fa-calendar-alt"></i><span>Réservations</span><span class="notification-badge bg-red-500 text-white text-xs px-2 py-1 rounded-full ml-auto">3</span>
+                    </a></li>
+                    <li><a href="#" onclick="showAdminSection('clients')" class="admin-nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-sage/10 transition-colors">
+                        <i class="fas fa-users"></i><span>Clients</span>
+                    </a></li>
+                    <li><a href="#" onclick="showAdminSection('services')" class="admin-nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-sage/10 transition-colors">
+                        <i class="fas fa-spa"></i><span>Services</span>
+                    </a></li>
+                    <li><a href="#" onclick="showAdminSection('chat')" class="admin-nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-sage/10 transition-colors">
+                        <i class="fas fa-comments"></i><span>Chat Support</span><span class="notification-badge bg-green-500 text-white text-xs px-2 py-1 rounded-full ml-auto">2</span>
+                    </a></li>
+                    <li><a href="#" onclick="showAdminSection('analytics')" class="admin-nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-sage/10 transition-colors">
+                        <i class="fas fa-chart-bar"></i><span>Statistiques</span>
+                    </a></li>
+                    <li><a href="#" onclick="showAdminSection('settings')" class="admin-nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-sage/10 transition-colors">
+                        <i class="fas fa-cog"></i><span>Paramètres</span>
+                    </a></li>
+                </ul>
+            </nav>
+            
+            <div class="absolute bottom-4 left-4 right-4">
+                <button onclick="adminLogout()" class="w-full bg-red-500 text-white p-3 rounded-lg hover:bg-red-600 transition-colors">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Déconnexion
+                </button>
+            </div>
+        </div>
+
+        <!-- Admin Main Content -->
+        <div class="ml-64 p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-3xl font-serif font-bold text-gray-800">Tableau de bord</h1>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <i class="fas fa-bell text-gray-600 text-xl cursor-pointer"></i>
+                        <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">5</span>
+                    </div>
+                    <button onclick="toggleAdminSidebar()" class="lg:hidden bg-sage text-white p-2 rounded-lg">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div id="admin-dashboard-section" class="admin-section">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="stats-card p-6 rounded-lg shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Réservations aujourd'hui</p>
+                                <p class="text-2xl font-bold text-gray-800">12</p>
+                            </div>
+                            <i class="fas fa-calendar-check text-sage text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="stats-card p-6 rounded-lg shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Revenus du jour</p>
+                                <p class="text-2xl font-bold text-gray-800">125 000 FCFA</p>
+                            </div>
+                            <i class="fas fa-euro-sign text-green-500 text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="stats-card p-6 rounded-lg shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Nouveaux clients</p>
+                                <p class="text-2xl font-bold text-gray-800">8</p>
+                            </div>
+                            <i class="fas fa-user-plus text-blue-500 text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="stats-card p-6 rounded-lg shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Taux satisfaction</p>
+                                <p class="text-2xl font-bold text-gray-800">98%</p>
+                            </div>
+                            <i class="fas fa-star text-yellow-500 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="text-lg font-semibold mb-4">Réservations récentes</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div>
+                                    <p class="font-medium">Marie Kambou</p>
+                                    <p class="text-sm text-gray-600">Massage relaxant - 14:00</p>
+                                </div>
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Confirm�</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div>
+                                    <p class="font-medium">Jean Martin</p>
+                                    <p class="text-sm text-gray-600">Soin visage - 16:30</p>
+                                </div>
+                                <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">En attente</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="text-lg font-semibold mb-4">Messages récents</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                                <div class="w-8 h-8 bg-sage rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-white text-xs"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium">Sophie L.</p>
+                                    <p class="text-xs text-gray-600">Bonjour, j'aimerais réserver...</p>
+                                </div>
+                                <span class="text-xs text-gray-500">Il y a 5min</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blog Management Section -->
+            <div id="admin-blog-section" class="admin-section hidden">
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-semibold">Gestion du Blog</h2>
+                        <button onclick="showBlogEditor()" class="bg-sage text-white px-4 py-2 rounded-lg hover:bg-sage/90 transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Nouvel Article
+                        </button>
+                    </div>
+
+                    <div id="blog-editor" class="hidden mb-6 p-6 bg-gray-50 rounded-lg">
+                        <h3 class="text-lg font-semibold mb-4">Éditeur d'article</h3>
+                        <form onsubmit="publishBlogPost(event)" class="space-y-4">
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <input type="text" id="admin-blog-title" placeholder="Titre de l'article" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent">
+                                <select id="admin-blog-category" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent">
+                                    <option value="">Choisir une catégorie</option>
+                                    <option value="bien-etre">Bien-être</option>
+                                    <option value="beaute">Beauté</option>
+                                    <option value="nutrition">Nutrition</option>
+                                    <option value="relaxation">Relaxation</option>
+                                    <option value="actualites">Actualités</option>
+                                </select>
+                            </div>
+                            <input type="text" id="admin-blog-tags" placeholder="Tags (s�par�s par des virgules)" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent">
+                            <textarea id="admin-blog-content" placeholder="Contenu de l'article..." rows="8" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent"></textarea>
+                            <div class="flex space-x-4">
+                                <button type="submit" class="bg-sage text-white px-6 py-2 rounded-lg hover:bg-sage/90 transition-colors">Publier</button>
+                                <button type="button" onclick="hideBlogEditor()" class="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition-colors">Annuler</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Titre</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Catégorie</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Date</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Statut</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-blog-list" class="divide-y divide-gray-200">
+                                <!-- Blog posts will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Support Section -->
+            <div id="admin-chat-section" class="admin-section hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[600px]">
+                    <!-- Chat List -->
+                    <div class="bg-white rounded-lg shadow-sm p-4">
+                        <h3 class="text-lg font-semibold mb-4">Conversations actives</h3>
+                        <div id="admin-chat-list" class="space-y-2 overflow-y-auto h-[500px]">
+                            <!-- Chat conversations will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Chat Window -->
+                    <div class="lg:col-span-2 bg-white rounded-lg shadow-sm flex flex-col">
+                        <div class="p-4 border-b">
+                            <div id="current-chat-header" class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-gray-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium">Sélectionnez une conversation</p>
+                                    <p class="text-sm text-gray-600">Aucune conversation active</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="admin-chat-messages" class="flex-1 p-4 overflow-y-auto">
+                            <div class="text-center text-gray-500 mt-20">
+                                <i class="fas fa-comments text-4xl mb-4"></i>
+                                <p>Sélectionnez une conversation pour commencer</p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 border-t">
+                            <form onsubmit="sendAdminMessage(event)" class="flex space-x-2">
+                                <input type="text" id="admin-message-input" placeholder="Tapez votre r�ponse..." class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent" disabled>
+                                <button type="submit" class="bg-sage text-white px-4 py-3 rounded-lg hover:bg-sage/90 transition-colors" disabled>
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other admin sections would go here -->
+            <div id="admin-reservations-section" class="admin-section hidden">
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h2 class="text-2xl font-semibold mb-6">Gestion des R�servations</h2>
+                    <p class="text-gray-600">Module de gestion des r�servations en cours de d�veloppement...</p>
+                </div>
+            </div>
+
+            <div id="admin-clients-section" class="admin-section hidden">
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h2 class="text-2xl font-semibold mb-6">Gestion des Clients</h2>
+                    <p class="text-gray-600">Module de gestion des clients en cours de d�veloppement...</p>
+                </div>
+            </div>
+
+            <div id="admin-services-section" class="admin-section hidden">
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h2 class="text-2xl font-semibold mb-6">Gestion des Services</h2>
+                    <p class="text-gray-600">Module de gestion des services en cours de d�veloppement...</p>
+                </div>
+            </div>
+
+            <div id="admin-analytics-section" class="admin-section hidden">
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h2 class="text-2xl font-semibold mb-6">Statistiques et Analytics</h2>
+                    <p class="text-gray-600">Module d'analytics en cours de d�veloppement...</p>
+                </div>
+            </div>
+
+            <div id="admin-settings-section" class="admin-section hidden">
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h2 class="text-2xl font-semibold mb-6">Param�tres</h2>
+                    <p class="text-gray-600">Module de param�tres en cours de d�veloppement...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/95 backdrop-blur-sm shadow-sm z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl sm:text-2xl font-serif font-bold text-sage">Serenity Spa</h1>
+                </div>
+                <div class="hidden lg:flex space-x-6 xl:space-x-8">
+                    <a href="#accueil" class="nav-link active text-gray-700 hover:text-sage text-sm xl:text-base">Accueil</a>
+                    <a href="#services" class="nav-link text-gray-700 hover:text-sage text-sm xl:text-base">Services</a>
+                    <a href="#apropos" class="nav-link text-gray-700 hover:text-sage text-sm xl:text-base">À propos</a>
+                    <a href="#blog" class="nav-link text-gray-700 hover:text-sage text-sm xl:text-base">Blog</a>
+                    <a href="#reservation" class="nav-link text-gray-700 hover:text-sage text-sm xl:text-base">Réservation</a>
+                    <a href="#contact" class="nav-link text-gray-700 hover:text-sage text-sm xl:text-base">Contact</a>
+                    <button onclick="openAdminLogin()" class="text-gray-500 hover:text-sage text-sm xl:text-base">
+                        <i class="fas fa-shield-alt"></i>
+                    </button>
+                </div>
+                <button class="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors" onclick="toggleMobileMenu()">
+                    <i id="menu-icon" class="fas fa-bars text-sage text-xl"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t shadow-lg">
+            <div class="px-4 py-4 space-y-2">
+                <a href="#accueil" onclick="closeMobileMenu()" class="block px-4 py-3 text-gray-700 hover:text-sage hover:bg-sage/10 rounded-lg transition-colors">Accueil</a>
+                <a href="#services" onclick="closeMobileMenu()" class="block px-4 py-3 text-gray-700 hover:text-sage hover:bg-sage/10 rounded-lg transition-colors">Services</a>
+                <a href="#apropos" onclick="closeMobileMenu()" class="block px-4 py-3 text-gray-700 hover:text-sage hover:bg-sage/10 rounded-lg transition-colors">À propos</a>
+                <a href="#blog" onclick="closeMobileMenu()" class="block px-4 py-3 text-gray-700 hover:text-sage hover:bg-sage/10 rounded-lg transition-colors">Blog</a>
+                <a href="#reservation" onclick="closeMobileMenu()" class="block px-4 py-3 text-gray-700 hover:text-sage hover:bg-sage/10 rounded-lg transition-colors">Réservation</a>
+                <a href="#contact" onclick="closeMobileMenu()" class="block px-4 py-3 text-gray-700 hover:text-sage hover:bg-sage/10 rounded-lg transition-colors">Contact</a>
+                <button onclick="openAdminLogin(); closeMobileMenu();" class="block w-full text-left px-4 py-3 text-gray-500 hover:text-sage hover:bg-sage/10 rounded-lg transition-colors">
+                    <i class="fas fa-shield-alt mr-2"></i>Admin
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="accueil" class="relative h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0">
+            <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Spa relaxation" class="w-full h-full object-cover">
+        </div>
+        <div class="absolute inset-0 hero-gradient"></div>
+        <div class="absolute inset-0 bg-black/30"></div>
+        
+        <div class="relative z-10 text-center text-white px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+            <div class="floating">
+                <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-serif font-bold mb-4 sm:mb-6 leading-tight">
+                    Votre Oasis de <span class="text-sage">Bien-être</span>
+                </h1>
+                <p class="text-lg sm:text-xl md:text-2xl mb-6 sm:mb-8 font-light leading-relaxed max-w-3xl mx-auto">
+                    Découvrez l'harmonie parfaite entre luxe et sérénité dans notre spa d'exception
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center">
+                    <button onclick="scrollToSection('reservation')" class="w-full sm:w-auto bg-sage hover:bg-sage/90 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-medium transition-all duration-300 transform hover:scale-105 text-sm sm:text-base">
+                        Réserver maintenant
+                    </button>
+                    <button onclick="scrollToSection('services')" class="w-full sm:w-auto border-2 border-white text-white hover:bg-white hover:text-sage px-6 sm:px-8 py-3 sm:py-4 rounded-full font-medium transition-all duration-300 text-sm sm:text-base">
+                        Découvrir nos soins
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <i class="fas fa-chevron-down text-white text-2xl"></i>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="text-4xl md:text-5xl font-serif font-bold text-gray-800 mb-4">Nos Services</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Une gamme complète de soins personnalisés pour votre bien-être absolu
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                <div class="service-card rounded-2xl overflow-hidden shadow-lg fade-in">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Massage th�rapeutique" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6 lg:p-8">
+                        <h3 class="text-xl lg:text-2xl font-serif font-semibold mb-3 lg:mb-4">Massages Thérapeutiques</h3>
+                        <p class="text-gray-600 mb-4 lg:mb-6 text-sm lg:text-base">Détendez-vous avec nos massages personnalisés : suédois, deep tissue, pierres chaudes et aromathérapie.</p>
+                        <div class="text-sage font-semibold text-sm lg:text-base">À partir de 8000 FCFA</div>
+                    </div>
+                </div>
+                
+                <div class="service-card rounded-2xl overflow-hidden shadow-lg fade-in">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Soins du visage" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6 lg:p-8">
+                        <h3 class="text-xl lg:text-2xl font-serif font-semibold mb-3 lg:mb-4">Soins du Visage</h3>
+                        <p class="text-gray-600 mb-4 lg:mb-6 text-sm lg:text-base">Révélez l'éclat de votre peau avec nos soins anti-âge, hydratants et purifiants sur mesure.</p>
+                        <div class="text-sage font-semibold text-sm lg:text-base">À partir de 6500 FCFA</div>
+                    </div>
+                </div>
+                
+                <div class="service-card rounded-2xl overflow-hidden shadow-lg fade-in">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Hydroth�rapie" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6 lg:p-8">
+                        <h3 class="text-xl lg:text-2xl font-serif font-semibold mb-3 lg:mb-4">Hydrothérapie</h3>
+                        <p class="text-gray-600 mb-4 lg:mb-6 text-sm lg:text-base">Profitez des bienfaits de l'eau avec nos bains thérapeutiques, jacuzzi et douches sensorielles.</p>
+                        <div class="text-sage font-semibold text-sm lg:text-base">À partir de 4500 FCFA</div>
+                    </div>
+                </div>
+                
+                <div class="service-card rounded-2xl overflow-hidden shadow-lg fade-in">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1596178065887-1198b6148b2b?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Soins corporels" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6 lg:p-8">
+                        <h3 class="text-xl lg:text-2xl font-serif font-semibold mb-3 lg:mb-4">Soins Corporels</h3>
+                        <p class="text-gray-600 mb-4 lg:mb-6 text-sm lg:text-base">Gommages, enveloppements et soins nourrissants pour une peau douce et régénérée.</p>
+                        <div class="text-sage font-semibold text-sm lg:text-base">À partir de 7000 FCFA</div>
+                    </div>
+                </div>
+                
+                <div class="service-card rounded-2xl overflow-hidden shadow-lg fade-in">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Yoga et m�ditation" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6 lg:p-8">
+                        <h3 class="text-xl lg:text-2xl font-serif font-semibold mb-3 lg:mb-4">Yoga & Méditation</h3>
+                        <p class="text-gray-600 mb-4 lg:mb-6 text-sm lg:text-base">Cours privés et collectifs pour harmoniser corps et esprit dans un cadre paisible.</p>
+                        <div class="text-sage font-semibold text-sm lg:text-base">À partir de 3500 FCFA</div>
+                    </div>
+                </div>
+                
+                <div class="service-card rounded-2xl overflow-hidden shadow-lg fade-in">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Forfaits luxe" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6 lg:p-8">
+                        <h3 class="text-xl lg:text-2xl font-serif font-semibold mb-3 lg:mb-4">Forfaits Luxe</h3>
+                        <p class="text-gray-600 mb-4 lg:mb-6 text-sm lg:text-base">Journées complètes de détente avec combinaisons de soins et accès aux installations.</p>
+                        <div class="text-sage font-semibold text-sm lg:text-base">À partir de 18000 FCFA</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="apropos" class="py-20 bg-sand/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="fade-in">
+                    <h2 class="text-4xl md:text-5xl font-serif font-bold text-gray-800 mb-6">Notre Histoire</h2>
+                    <p class="text-lg text-gray-600 mb-6 leading-relaxed">
+                        Depuis 2010, Serenity Spa est votre refuge de tranquillité au cœur de la ville. Fondé par Marie Dubois, thérapeute certifiée avec plus de 15 ans d'expérience, notre spa allie traditions ancestrales et techniques modernes.
+                    </p>
+                    <p class="text-lg text-gray-600 mb-8 leading-relaxed">
+                        Notre philosophie repose sur l'approche holistique du bien-être, considérant chaque client dans sa globalité pour offrir des soins personnalisés et authentiques.
+                    </p>
+                    
+                    <div class="grid grid-cols-2 gap-6 mb-8">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-sage mb-2">500+</div>
+                            <div class="text-gray-600">Clients satisfaits</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-sage mb-2">15</div>
+                            <div class="text-gray-600">Années d'expérience</div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="scrollToSection('contact')" class="bg-sage hover:bg-sage/90 text-white px-8 py-3 rounded-full font-medium transition-all duration-300">
+                        Rencontrer l'équipe
+                    </button>
+                </div>
+                
+                <div class="fade-in">
+                    <div class="relative">
+                        <div class="rounded-3xl overflow-hidden shadow-2xl">
+                            <img src="https://images.unsplash.com/photo-1600334129128-685c5582fd35?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Équipe spa professionnelle" class="w-full h-96 object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                            <div class="absolute bottom-6 left-6 text-white">
+                                <h4 class="text-xl font-serif font-semibold mb-2">Marie Dubois</h4>
+                                <p class="text-sm opacity-90">Fondatrice & Thérapeute Certifiée</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Blog Section -->
+    <section id="blog" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="text-4xl md:text-5xl font-serif font-bold text-gray-800 mb-4">Blog Bien-être</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Découvrez nos conseils d'experts pour une vie plus saine et équilibrée
+                </p>
+            </div>
+            
+            <!-- Blog Search and Filters -->
+            <div class="mb-8 fade-in">
+                <div class="flex flex-col lg:flex-row gap-4 lg:items-center lg:justify-between">
+                    <div class="w-full lg:flex-1 lg:max-w-md">
+                        <div class="relative">
+                            <input type="text" id="blog-search" placeholder="Rechercher dans le blog..." class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-sm lg:text-base">
+                            <i class="fas fa-search absolute left-3 top-3.5 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2 lg:gap-2 justify-center lg:justify-end">
+                        <button onclick="filterBlog('all')" class="blog-filter active px-3 lg:px-4 py-2 rounded-lg bg-sage text-white text-sm lg:text-base whitespace-nowrap">Tous</button>
+                        <button onclick="filterBlog('bien-etre')" class="blog-filter px-3 lg:px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-sage hover:text-white transition-colors text-sm lg:text-base whitespace-nowrap">Bien-être</button>
+                        <button onclick="filterBlog('beaute')" class="blog-filter px-3 lg:px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-sage hover:text-white transition-colors text-sm lg:text-base whitespace-nowrap">Beauté</button>
+                        <button onclick="filterBlog('nutrition')" class="blog-filter px-3 lg:px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-sage hover:text-white transition-colors text-sm lg:text-base whitespace-nowrap">Nutrition</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Blog Posts Grid -->
+            <div id="blog-posts" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                <!-- Sample blog posts will be populated by JavaScript -->
+            </div>
+            
+            <!-- Newsletter Signup -->
+            <div class="mt-12 lg:mt-16 bg-gradient-to-r from-sage to-ocean rounded-2xl p-6 lg:p-8 text-center text-white fade-in">
+                <h3 class="text-xl lg:text-2xl font-serif font-semibold mb-3 lg:mb-4">Restez informé(e)</h3>
+                <p class="mb-4 lg:mb-6 text-sm lg:text-base">Recevez nos derniers conseils bien-être directement dans votre boîte mail</p>
+                <form onsubmit="subscribeNewsletter(event)" class="max-w-md mx-auto flex flex-col sm:flex-row gap-3 lg:gap-4">
+                    <input type="email" placeholder="Votre email" required class="flex-1 px-4 py-3 rounded-lg text-gray-800 focus:outline-none focus:ring-2 focus:ring-white text-sm lg:text-base">
+                    <button type="submit" class="bg-white text-sage px-6 py-3 rounded-lg font-medium hover:bg-gray-100 transition-colors text-sm lg:text-base whitespace-nowrap">S'abonner</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reservation Section -->
+    <section id="reservation" class="py-20 bg-sand/30">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 fade-in">
+                <h2 class="text-4xl md:text-5xl font-serif font-bold text-gray-800 mb-4">Réservation</h2>
+                <p class="text-xl text-gray-600">
+                    Réservez votre moment de détente en quelques clics
+                </p>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-xl p-6 lg:p-8 fade-in">
+                <form onsubmit="makeReservation(event)" class="space-y-4 lg:space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Prénom *</label>
+                            <input type="text" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-sm lg:text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nom *</label>
+                            <input type="text" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-sm lg:text-base">
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Email *</label>
+                            <input type="email" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-sm lg:text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Téléphone *</label>
+                            <input type="tel" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-sm lg:text-base">
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Service souhaité *</label>
+                            <select required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-sm lg:text-base">
+                                <option value="">Choisir un service</option>
+                                <option value="massage">Massage Thérapeutique</option>
+                                <option value="facial">Soin du Visage</option>
+                                <option value="hydro">Hydrothérapie</option>
+                                <option value="body">Soin Corporel</option>
+                                <option value="yoga">Yoga & Méditation</option>
+                                <option value="package">Forfait Luxe</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Durée</label>
+                            <select class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-sm lg:text-base">
+                                <option value="60">60 minutes</option>
+                                <option value="90">90 minutes</option>
+                                <option value="120">120 minutes</option>
+                                <option value="180">3 heures (forfait)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Date souhaitée *</label>
+                            <input type="date" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-sm lg:text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Heure préférée *</label>
+                            <select required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-sm lg:text-base">
+                                <option value="">Choisir un créneau</option>
+                                <option value="09:00">09:00</option>
+                                <option value="10:30">10:30</option>
+                                <option value="12:00">12:00</option>
+                                <option value="14:00">14:00</option>
+                                <option value="15:30">15:30</option>
+                                <option value="17:00">17:00</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Demandes particulières</label>
+                        <textarea rows="4" placeholder="Allergies, préférences, demandes spéciales..." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-sm lg:text-base"></textarea>
+                    </div>
+                    
+                    <div class="text-center pt-2">
+                        <button type="submit" class="w-full sm:w-auto bg-sage hover:bg-sage/90 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-medium text-base lg:text-lg transition-all duration-300 transform hover:scale-105">
+                            Confirmer la réservation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="text-4xl md:text-5xl font-serif font-bold text-gray-800 mb-4">Contact</h2>
+                <p class="text-xl text-gray-600">
+                    Nous sommes là pour répondre à toutes vos questions
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+                <div class="fade-in">
+                    <div class="space-y-6 lg:space-y-8">
+                        <div class="flex items-start space-x-4">
+                            <div class="bg-sage/20 p-3 rounded-full flex-shrink-0">
+                                <i class="fas fa-map-marker-alt text-sage text-lg lg:text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-base lg:text-lg mb-2">Adresse</h3>
+                                <p class="text-gray-600 text-sm lg:text-base">Secteur 24<br>Bobo-Dioulasso, Burkina Faso</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start space-x-4">
+                            <div class="bg-sage/20 p-3 rounded-full flex-shrink-0">
+                                <i class="fas fa-phone text-sage text-lg lg:text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-base lg:text-lg mb-2">Téléphone</h3>
+                                <p class="text-gray-600 text-sm lg:text-base">+226 66 09 39 46</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start space-x-4">
+                            <div class="bg-sage/20 p-3 rounded-full flex-shrink-0">
+                                <i class="fas fa-envelope text-sage text-lg lg:text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-base lg:text-lg mb-2">Email</h3>
+                                <p class="text-gray-600 text-sm lg:text-base">porgomoussa20@gmail.com</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start space-x-4">
+                            <div class="bg-sage/20 p-3 rounded-full flex-shrink-0">
+                                <i class="fas fa-clock text-sage text-lg lg:text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-base lg:text-lg mb-2">Horaires</h3>
+                                <p class="text-gray-600 text-sm lg:text-base">
+                                    Lundi - Vendredi: 9h - 20h<br>
+                                    Samedi: 9h - 18h<br>
+                                    Dimanche: 10h - 17h
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 lg:mt-8">
+                        <h3 class="font-semibold text-base lg:text-lg mb-4">Suivez-nous</h3>
+                        <div class="flex space-x-4">
+                            <a href="#" class="bg-sage text-white p-3 rounded-full hover:bg-sage/90 transition-colors">
+                                <i class="fab fa-facebook-f text-sm lg:text-base"></i>
+                            </a>
+                            <a href="#" class="bg-sage text-white p-3 rounded-full hover:bg-sage/90 transition-colors">
+                                <i class="fab fa-instagram text-sm lg:text-base"></i>
+                            </a>
+                            <a href="#" class="bg-sage text-white p-3 rounded-full hover:bg-sage/90 transition-colors">
+                                <i class="fab fa-twitter text-sm lg:text-base"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="fade-in">
+                    <form onsubmit="sendMessage(event)" class="bg-sand/20 rounded-2xl p-6 lg:p-8">
+                        <h3 class="text-xl lg:text-2xl font-serif font-semibold mb-4 lg:mb-6">Envoyez-nous un message</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <input type="text" placeholder="Prénom" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-sm lg:text-base">
+                                <input type="text" placeholder="Nom" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-sm lg:text-base">
+                            </div>
+                            <input type="email" placeholder="Email" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-sm lg:text-base">
+                            <input type="text" placeholder="Sujet" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-sm lg:text-base">
+                            <textarea rows="5" placeholder="Votre message..." required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-sm lg:text-base"></textarea>
+                            
+                            <button type="submit" class="w-full bg-sage hover:bg-sage/90 text-white py-3 rounded-lg font-medium transition-colors text-sm lg:text-base">
+                                Envoyer le message
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+                <div class="sm:col-span-2 lg:col-span-1">
+                    <h3 class="text-xl lg:text-2xl font-serif font-bold text-sage mb-4">Serenity Spa</h3>
+                    <p class="text-gray-300 mb-4 text-sm lg:text-base">Votre oasis de bien-être à Bobo-Dioulasso. Découvrez l'harmonie parfaite entre luxe et sérénité.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-sage hover:text-sage/80 transition-colors">
+                            <i class="fab fa-facebook-f text-lg"></i>
+                        </a>
+                        <a href="#" class="text-sage hover:text-sage/80 transition-colors">
+                            <i class="fab fa-instagram text-lg"></i>
+                        </a>
+                        <a href="#" class="text-sage hover:text-sage/80 transition-colors">
+                            <i class="fab fa-twitter text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4 text-base lg:text-lg">Services</h4>
+                    <ul class="space-y-2 text-gray-300 text-sm lg:text-base">
+                        <li><a href="#services" class="hover:text-sage transition-colors">Massages</a></li>
+                        <li><a href="#services" class="hover:text-sage transition-colors">Soins du visage</a></li>
+                        <li><a href="#services" class="hover:text-sage transition-colors">Hydrothérapie</a></li>
+                        <li><a href="#services" class="hover:text-sage transition-colors">Yoga</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4 text-base lg:text-lg">Liens utiles</h4>
+                    <ul class="space-y-2 text-gray-300 text-sm lg:text-base">
+                        <li><a href="#apropos" class="hover:text-sage transition-colors">À propos</a></li>
+                        <li><a href="#blog" class="hover:text-sage transition-colors">Blog</a></li>
+                        <li><a href="#reservation" class="hover:text-sage transition-colors">Réservation</a></li>
+                        <li><a href="#contact" class="hover:text-sage transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4 text-base lg:text-lg">Contact</h4>
+                    <div class="space-y-2 text-gray-300 text-sm lg:text-base">
+                        <p>Secteur 24</p>
+                        <p>Bobo-Dioulasso, Burkina Faso</p>
+                        <p>+226 66 09 39 46</p>
+                        <p>porgomoussa20@gmail.com</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 Serenity Spa. Tous droits réservés. | <a href="#" class="hover:text-sage transition-colors">Mentions légales</a> | <a href="#" class="hover:text-sage transition-colors">Politique de confidentialité</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Enhanced Chat Widget -->
+    <div id="chat-widget" class="fixed bottom-4 right-4 z-50">
+        <button onclick="toggleChat()" class="bg-sage hover:bg-sage/90 text-white p-3 lg:p-4 rounded-full shadow-lg transition-all duration-300 transform hover:scale-110 relative">
+            <i id="chat-icon" class="fas fa-comments text-lg lg:text-xl"></i>
+            <span id="chat-notification" class="hidden absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">1</span>
+        </button>
+        
+        <div id="chat-window" class="hidden absolute bottom-14 lg:bottom-16 right-0 w-80 sm:w-96 bg-white rounded-lg shadow-xl border">
+            <div class="bg-sage text-white p-3 lg:p-4 rounded-t-lg flex justify-between items-center">
+                <div>
+                    <h4 class="font-semibold text-sm lg:text-base">Chat en direct</h4>
+                    <p class="text-xs lg:text-sm opacity-90">
+                        <span id="chat-status" class="inline-block w-2 h-2 bg-green-400 rounded-full mr-1"></span>
+                        En ligne - Réponse rapide
+                    </p>
+                </div>
+                <button onclick="toggleChat()" class="text-white hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="p-3 lg:p-4 h-64 lg:h-80 overflow-y-auto" id="chat-messages">
+                <div class="chat-message bg-gray-100 p-2 lg:p-3 rounded-lg mb-3">
+                    <div class="flex items-start space-x-2">
+                        <div class="w-6 h-6 bg-sage rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-spa text-white text-xs"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-xs lg:text-sm font-medium text-sage mb-1">Assistant Serenity</p>
+                            <p class="text-xs lg:text-sm">Bonjour ! Je suis là pour vous aider. Comment puis-je vous renseigner sur nos services ?</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-3 lg:p-4 border-t">
+                <div id="typing-indicator" class="hidden mb-2">
+                    <div class="flex items-center space-x-2 text-gray-500">
+                        <div class="typing-indicator">
+                            <span class="inline-block w-1 h-1 bg-gray-400 rounded-full animate-pulse"></span>
+                            <span class="inline-block w-1 h-1 bg-gray-400 rounded-full animate-pulse" style="animation-delay: 0.2s"></span>
+                            <span class="inline-block w-1 h-1 bg-gray-400 rounded-full animate-pulse" style="animation-delay: 0.4s"></span>
+                        </div>
+                        <span class="text-xs">L'assistant tape...</span>
+                    </div>
+                </div>
+                
+                <form onsubmit="sendChatMessage(event)" class="flex space-x-2">
+                    <input type="text" id="chat-input" placeholder="Tapez votre message..." class="flex-1 p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-xs lg:text-sm">
+                    <button type="submit" class="bg-sage text-white p-2 rounded-lg hover:bg-sage/90 transition-colors">
+                        <i class="fas fa-paper-plane text-xs lg:text-sm"></i>
+                    </button>
+                </form>
+                
+                <div class="mt-2 flex flex-wrap gap-1">
+                    <button onclick="sendQuickMessage('Quels sont vos tarifs ?')" class="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs hover:bg-gray-200 transition-colors">Tarifs</button>
+                    <button onclick="sendQuickMessage('Comment réserver ?')" class="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs hover:bg-gray-200 transition-colors">Réservation</button>
+                    <button onclick="sendQuickMessage('Vos horaires ?')" class="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs hover:bg-gray-200 transition-colors">Horaires</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let isAdminLoggedIn = false;
+        let currentChatId = null;
+        let chatConversations = [];
+        let blogPosts = [
+            {
+                id: 1,
+                title: "Les bienfaits de l'aromathérapie pour le stress",
+                category: "bien-etre",
+                tags: ["aromathérapie", "stress", "relaxation"],
+                content: "L'aromathérapie utilise les huiles essentielles pour améliorer le bien-être physique et mental. Découvrez comment ces essences naturelles peuvent vous aider à gérer le stress quotidien et retrouver votre sérénité.",
+                date: "2025-07-15",
+                author: "Moussa Porgo",
+                status: "published"
+            },
+            {
+                id: 2,
+                title: "Routine beauté naturelle : 5 étapes essentielles",
+                category: "beaute",
+                tags: ["beauté", "naturel", "routine"],
+                content: "Une peau éclatante commence par une routine adaptée. Découvrez nos 5 étapes incontournables pour une beauté naturelle et durable, avec des produits respectueux de votre peau.",
+                date: "2025-07-22",
+                author: "Moussa Porgo",
+                status: "published"
+            },
+            {
+                id: 3,
+                title: "Alimentation et bien-être : le lien essentiel",
+                category: "nutrition",
+                tags: ["nutrition", "santé", "équilibre"],
+                content: "Ce que nous mangeons influence directement notre bien-être. Explorez les aliments qui favorisent la détente, améliorent l'humeur et soutiennent votre santé globale.",
+                date: "2025-07-24",
+                author: "Moussa Porgo",
+                status: "published"
+            }
+        ];
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAnimations();
+            renderBlogPosts();
+            setupSearchAndFilter();
+            initializeChat();
+        });
+
+        // Admin Authentication
+        function openAdminLogin() {
+            document.getElementById('admin-login-modal').classList.remove('hidden');
+        }
+
+        function closeAdminLogin() {
+            document.getElementById('admin-login-modal').classList.add('hidden');
+        }
+
+        function adminLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('admin-username').value;
+            const password = document.getElementById('admin-password').value;
+            
+            // Simple demo authentication
+            if (username === 'admin' && password === 'admin123') {
+                isAdminLoggedIn = true;
+                closeAdminLogin();
+                showAdminDashboard();
+                showNotification('Connexion réussie ! Bienvenue dans le tableau de bord.', 'success');
+            } else {
+                showNotification('Identifiants incorrects.', 'error');
+            }
+        }
+
+        function adminLogout() {
+            isAdminLoggedIn = false;
+            hideAdminDashboard();
+            showNotification('Déconnexion réussie.', 'success');
+        }
+
+        function showAdminDashboard() {
+            document.getElementById('admin-dashboard').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            renderAdminBlogList();
+            renderAdminChatList();
+        }
+
+        function hideAdminDashboard() {
+            document.getElementById('admin-dashboard').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function showAdminSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.admin-section').forEach(el => el.classList.add('hidden'));
+            
+            // Show selected section
+            document.getElementById(`admin-${section}-section`).classList.remove('hidden');
+            
+            // Update nav links
+            document.querySelectorAll('.admin-nav-link').forEach(link => {
+                link.classList.remove('active', 'bg-sage/10', 'text-sage');
+            });
+            event.target.closest('.admin-nav-link').classList.add('active', 'bg-sage/10', 'text-sage');
+        }
+
+        function toggleAdminSidebar() {
+            document.getElementById('admin-sidebar').classList.toggle('collapsed');
+        }
+
+        // Blog Management
+        function showBlogEditor() {
+            document.getElementById('blog-editor').classList.remove('hidden');
+        }
+
+        function hideBlogEditor() {
+            document.getElementById('blog-editor').classList.add('hidden');
+            document.getElementById('blog-editor').querySelector('form').reset();
+        }
+
+        function publishBlogPost(event) {
+            event.preventDefault();
+            
+            const title = document.getElementById('admin-blog-title').value;
+            const category = document.getElementById('admin-blog-category').value;
+            const tags = document.getElementById('admin-blog-tags').value.split(',').map(tag => tag.trim());
+            const content = document.getElementById('admin-blog-content').value;
+            
+            const newPost = {
+                id: blogPosts.length + 1,
+                title,
+                category,
+                tags,
+                content,
+                date: new Date().toISOString().split('T')[0],
+                author: "Admin",
+                status: "published"
+            };
+            
+            blogPosts.unshift(newPost);
+            renderBlogPosts();
+            renderAdminBlogList();
+            hideBlogEditor();
+            
+            showNotification('Article publi� avec succ�s !', 'success');
+        }
+
+        function renderAdminBlogList() {
+            const container = document.getElementById('admin-blog-list');
+            container.innerHTML = blogPosts.map(post => `
+                <tr>
+                    <td class="px-4 py-3 text-sm">${post.title}</td>
+                    <td class="px-4 py-3 text-sm">${getCategoryName(post.category)}</td>
+                    <td class="px-4 py-3 text-sm">${formatDate(post.date)}</td>
+                    <td class="px-4 py-3">
+                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">${post.status}</span>
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="flex space-x-2">
+                            <button onclick="editBlogPost(${post.id})" class="text-blue-600 hover:text-blue-800">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="deleteBlogPost(${post.id})" class="text-red-600 hover:text-red-800">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function editBlogPost(id) {
+            const post = blogPosts.find(p => p.id === id);
+            if (post) {
+                document.getElementById('admin-blog-title').value = post.title;
+                document.getElementById('admin-blog-category').value = post.category;
+                document.getElementById('admin-blog-tags').value = post.tags.join(', ');
+                document.getElementById('admin-blog-content').value = post.content;
+                showBlogEditor();
+            }
+        }
+
+        function deleteBlogPost(id) {
+            if (confirm('êtes-vous sûr de vouloir supprimer cet article ?')) {
+                blogPosts = blogPosts.filter(p => p.id !== id);
+                renderBlogPosts();
+                renderAdminBlogList();
+                showNotification('Article supprimé avec succès.', 'success');
+            }
+        }
+
+        // Enhanced Chat System
+        function initializeChat() {
+            // Initialize sample conversations for admin
+            chatConversations = [
+                {
+                    id: 1,
+                    clientName: "Sophie L.",
+                    lastMessage: "Bonjour, j'aimerais réserver un massage...",
+                    timestamp: new Date(Date.now() - 300000), // 5 minutes ago
+                    unread: true,
+                    messages: [
+                        {
+                            id: 1,
+                            sender: "client",
+                            message: "Bonjour, j'aimerais réserver un massage pour demain si possible",
+                            timestamp: new Date(Date.now() - 300000)
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    clientName: "Marc D.",
+                    lastMessage: "Merci pour les informations !",
+                    timestamp: new Date(Date.now() - 900000), // 15 minutes ago
+                    unread: false,
+                    messages: [
+                        {
+                            id: 1,
+                            sender: "client",
+                            message: "Quels sont vos tarifs pour les soins du visage ?",
+                            timestamp: new Date(Date.now() - 1200000)
+                        },
+                        {
+                            id: 2,
+                            sender: "admin",
+                            message: "Bonjour ! Nos soins du visage commencent � partir de 65\u20ac. Nous avons plusieurs options disponibles.",
+                            timestamp: new Date(Date.now() - 1000000)
+                        },
+                        {
+                            id: 3,
+                            sender: "client",
+                            message: "Merci pour les informations !",
+                            timestamp: new Date(Date.now() - 900000)
+                        }
+                    ]
+                }
+            ];
+        }
+
+        function toggleChat() {
+            const chatWindow = document.getElementById('chat-window');
+            const notification = document.getElementById('chat-notification');
+            
+            chatWindow.classList.toggle('hidden');
+            
+            if (!chatWindow.classList.contains('hidden')) {
+                notification.classList.add('hidden');
+                document.getElementById('chat-input').focus();
+            }
+        }
+
+        function sendChatMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (message) {
+                addChatMessage(message, 'user');
+                input.value = '';
+                
+                // Show typing indicator
+                showTypingIndicator();
+                
+                // Simulate response delay
+                setTimeout(() => {
+                    hideTypingIndicator();
+                    const response = generateChatResponse(message);
+                    addChatMessage(response, 'assistant');
+                    
+                    // Add to admin conversations if not exists
+                    addToAdminConversations(message, response);
+                }, 1500 + Math.random() * 1000);
+            }
+        }
+
+        function sendQuickMessage(message) {
+            document.getElementById('chat-input').value = message;
+            document.getElementById('chat-input').closest('form').dispatchEvent(new Event('submit'));
+        }
+
+        function addChatMessage(message, sender) {
+            const messagesContainer = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message mb-3';
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="text-right">
+                        <div class="bg-sage text-white p-2 lg:p-3 rounded-lg inline-block max-w-xs">
+                            <p class="text-xs lg:text-sm">${message}</p>
+                            <p class="text-xs opacity-75 mt-1">${new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})}</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="flex items-start space-x-2">
+                        <div class="w-6 h-6 bg-sage rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-spa text-white text-xs"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="bg-gray-100 p-2 lg:p-3 rounded-lg max-w-xs">
+                                <p class="text-xs lg:text-sm font-medium text-sage mb-1">Assistant Serenity</p>
+                                <p class="text-xs lg:text-sm">${message}</p>
+                                <p class="text-xs text-gray-500 mt-1">${new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            document.getElementById('typing-indicator').classList.remove('hidden');
+        }
+
+        function hideTypingIndicator() {
+            document.getElementById('typing-indicator').classList.add('hidden');
+        }
+
+        function generateChatResponse(message) {
+            const responses = {
+                'tarifs': 'Nos tarifs varient selon les services : Massages à partir de 8000 FCFA, Soins du visage à partir de 6500 FCFA, Hydrothérapie à partir de 4500 FCFA. Souhaitez-vous plus de détails sur un service en particulier ?',
+                'réservation': 'Pour réserver, vous pouvez utiliser notre formulaire en ligne, nous appeler au +226 66 09 39 46, ou passer directement au spa. Quel service vous intéresse ?',
+                'horaires': 'Nous sommes ouverts du lundi au vendredi de 9h à 20h, le samedi de 9h à 18h, et le dimanche de 10h à 17h. À quel moment souhaiteriez-vous venir ?',
+                'services': 'Nous proposons des massages thérapeutiques, soins du visage, hydrothérapie, soins corporels, yoga & méditation, et des forfaits luxe. Que recherchez-vous exactement ?'
+            };
+            
+            const lowerMessage = message.toLowerCase();
+            
+            for (const [key, response] of Object.entries(responses)) {
+                if (lowerMessage.includes(key)) {
+                    return response;
+                }
+            }
+            
+            // Default responses
+            const defaultResponses = [
+                'Merci pour votre message ! Un de nos conseillers va vous répondre rapidement. En attendant, n\'hésitez pas à consulter notre site pour plus d\'informations.',
+                'Je vous remercie pour votre intérêt. Pour une réponse personnalisée, je vous invite à nous contacter directement au +226 66 09 39 46.',
+                'C\'est une excellente question ! Pour vous donner la meilleure réponse, puis-je vous demander de préciser vos besoins ?'
+            ];
+            
+            return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+        }
+
+        function addToAdminConversations(userMessage, response) {
+            const existingConv = chatConversations.find(conv => conv.clientName === "Visiteur Web");
+            
+            if (existingConv) {
+                existingConv.messages.push({
+                    id: existingConv.messages.length + 1,
+                    sender: "client",
+                    message: userMessage,
+                    timestamp: new Date()
+                });
+                existingConv.messages.push({
+                    id: existingConv.messages.length + 1,
+                    sender: "admin",
+                    message: response,
+                    timestamp: new Date()
+                });
+                existingConv.lastMessage = userMessage;
+                existingConv.timestamp = new Date();
+            } else {
+                chatConversations.unshift({
+                    id: chatConversations.length + 1,
+                    clientName: "Visiteur Web",
+                    lastMessage: userMessage,
+                    timestamp: new Date(),
+                    unread: true,
+                    messages: [
+                        {
+                            id: 1,
+                            sender: "client",
+                            message: userMessage,
+                            timestamp: new Date()
+                        },
+                        {
+                            id: 2,
+                            sender: "admin",
+                            message: response,
+                            timestamp: new Date()
+                        }
+                    ]
+                });
+            }
+            
+            if (isAdminLoggedIn) {
+                renderAdminChatList();
+            }
+        }
+
+        // Admin Chat Management
+        function renderAdminChatList() {
+            const container = document.getElementById('admin-chat-list');
+            container.innerHTML = chatConversations.map(conv => `
+                <div onclick="selectAdminChat(${conv.id})" class="p-3 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors ${currentChatId === conv.id ? 'bg-sage/10 border-l-4 border-sage' : ''}">
+                    <div class="flex items-center justify-between mb-1">
+                        <h4 class="font-medium text-sm">${conv.clientName}</h4>
+                        ${conv.unread ? '<span class="w-2 h-2 bg-green-500 rounded-full"></span>' : ''}
+                    </div>
+                    <p class="text-xs text-gray-600 truncate">${conv.lastMessage}</p>
+                    <p class="text-xs text-gray-400 mt-1">${formatChatTime(conv.timestamp)}</p>
+                </div>
+            `).join('');
+        }
+
+        function selectAdminChat(chatId) {
+            currentChatId = chatId;
+            const conversation = chatConversations.find(conv => conv.id === chatId);
+            
+            if (conversation) {
+                // Mark as read
+                conversation.unread = false;
+                
+                // Update header
+                document.getElementById('current-chat-header').innerHTML = `
+                    <div class="w-10 h-10 bg-sage rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-white"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium">${conversation.clientName}</p>
+                        <p class="text-sm text-gray-600">En ligne</p>
+                    </div>
+                `;
+                
+                // Render messages
+                const messagesContainer = document.getElementById('admin-chat-messages');
+                messagesContainer.innerHTML = conversation.messages.map(msg => `
+                    <div class="mb-4 ${msg.sender === 'admin' ? 'text-right' : ''}">
+                        <div class="inline-block max-w-xs lg:max-w-md">
+                            <div class="p-3 rounded-lg ${msg.sender === 'admin' ? 'bg-sage text-white' : 'bg-gray-100'}">
+                                <p class="text-sm">${msg.message}</p>
+                                <p class="text-xs opacity-75 mt-1">${formatChatTime(msg.timestamp)}</p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                // Enable input
+                const input = document.getElementById('admin-message-input');
+                const button = input.nextElementSibling;
+                input.disabled = false;
+                button.disabled = false;
+                input.placeholder = `Répondre ? ${conversation.clientName}...`;
+                
+                renderAdminChatList();
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+        }
+
+        function sendAdminMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('admin-message-input');
+            const message = input.value.trim();
+            
+            if (message && currentChatId) {
+                const conversation = chatConversations.find(conv => conv.id === currentChatId);
+                if (conversation) {
+                    conversation.messages.push({
+                        id: conversation.messages.length + 1,
+                        sender: "admin",
+                        message: message,
+                        timestamp: new Date()
+                    });
+                    
+                    conversation.lastMessage = message;
+                    conversation.timestamp = new Date();
+                    
+                    input.value = '';
+                    selectAdminChat(currentChatId); // Refresh the chat view
+                    renderAdminChatList();
+                }
+            }
+        }
+
+        function formatChatTime(timestamp) {
+            const now = new Date();
+            const diff = now - timestamp;
+            
+            if (diff < 60000) return 'À l\'instant';
+            if (diff < 3600000) return `Il y a ${Math.floor(diff / 60000)}min`;
+            if (diff < 86400000) return `Il y a ${Math.floor(diff / 3600000)}h`;
+            
+            return timestamp.toLocaleDateString('fr-FR');
+        }
+
+        // Animation on scroll
+        function initializeAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.fade-in').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // Navigation functions
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('menu-icon');
+            
+            menu.classList.toggle('hidden');
+            
+            if (menu.classList.contains('hidden')) {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            } else {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            }
+        }
+
+        function closeMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('menu-icon');
+            
+            menu.classList.add('hidden');
+            icon.classList.remove('fa-times');
+            icon.classList.add('fa-bars');
+        }
+
+        // Update active nav link on scroll
+        window.addEventListener('scroll', () => {
+            const sections = ['accueil', 'services', 'apropos', 'blog', 'reservation', 'contact'];
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            let current = '';
+            sections.forEach(section => {
+                const element = document.getElementById(section);
+                const rect = element.getBoundingClientRect();
+                if (rect.top <= 100 && rect.bottom >= 100) {
+                    current = section;
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        function renderBlogPosts(posts = blogPosts) {
+            const container = document.getElementById('blog-posts');
+            
+            if (posts.length === 0) {
+                container.innerHTML = '<div class="col-span-full text-center text-gray-500 py-8">Aucun article trouvé.</div>';
+                return;
+            }
+            
+            container.innerHTML = posts.map(post => `
+                <article class="blog-card bg-white rounded-2xl shadow-lg overflow-hidden" data-category="${post.category}">
+                    <div class="h-48 overflow-hidden">
+                        <img src="${getBlogImage(post.category)}" alt="${post.title}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-sage/20 text-sage px-3 py-1 rounded-full text-sm font-medium">${getCategoryName(post.category)}</span>
+                            <span class="text-gray-500 text-sm">${formatDate(post.date)}</span>
+                        </div>
+                        <h3 class="text-xl font-serif font-semibold mb-3 line-clamp-2">${post.title}</h3>
+                        <p class="text-gray-600 mb-4 line-clamp-3">${post.content}</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex flex-wrap gap-1">
+                                ${post.tags.slice(0, 2).map(tag => `<span class="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs">#${tag}</span>`).join('')}
+                            </div>
+                            <button onclick="openBlogPost(${post.id})" class="text-sage hover:text-sage/80 font-medium">Lire plus \u2192</button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function getCategoryName(category) {
+            const categories = {
+                'bien-etre': 'Bien-être',
+                'beaute': 'Beauté',
+                'nutrition': 'Nutrition',
+                'relaxation': 'Relaxation',
+                'actualites': 'Actualités'
+            };
+            return categories[category] || category;
+        }
+
+        function getBlogImage(category) {
+            const images = {
+                'bien-etre': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'beaute': 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'nutrition': 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'relaxation': 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'actualites': 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'
+            };
+            return images[category] || 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80';
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('fr-FR', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        function filterBlog(category) {
+            const buttons = document.querySelectorAll('.blog-filter');
+            buttons.forEach(btn => {
+                btn.classList.remove('active', 'bg-sage', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            
+            event.target.classList.add('active', 'bg-sage', 'text-white');
+            event.target.classList.remove('bg-gray-200', 'text-gray-700');
+            
+            const filteredPosts = category === 'all' ? blogPosts : blogPosts.filter(post => post.category === category);
+            renderBlogPosts(filteredPosts);
+        }
+
+        function setupSearchAndFilter() {
+            const searchInput = document.getElementById('blog-search');
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                const filteredPosts = blogPosts.filter(post => 
+                    post.title.toLowerCase().includes(query) ||
+                    post.content.toLowerCase().includes(query) ||
+                    post.tags.some(tag => tag.toLowerCase().includes(query))
+                );
+                renderBlogPosts(filteredPosts);
+            });
+        }
+
+        function openBlogPost(postId) {
+            const post = blogPosts.find(p => p.id === postId);
+            if (!post) return;
+            
+            // Create modal for full blog post
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+                    <div class="p-4 sm:p-6 lg:p-8">
+                        <div class="flex justify-between items-start mb-4 lg:mb-6">
+                            <div class="flex-1 pr-4">
+                                <span class="bg-sage/20 text-sage px-3 py-1 rounded-full text-xs lg:text-sm font-medium">${getCategoryName(post.category)}</span>
+                                <h1 class="text-xl sm:text-2xl lg:text-3xl font-serif font-bold mt-3 lg:mt-4 mb-2">${post.title}</h1>
+                                <div class="text-gray-500 text-sm lg:text-base">Par ${post.author} \u2022 ${formatDate(post.date)}</div>
+                            </div>
+                            <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700 text-xl lg:text-2xl flex-shrink-0">�</button>
+                        </div>
+                        
+                        <div class="prose max-w-none mb-6 lg:mb-8">
+                            <p class="text-base lg:text-lg leading-relaxed">${post.content}</p>
+                        </div>
+                        
+                        <div class="border-t pt-4 lg:pt-6">
+                            <div class="flex flex-wrap gap-2 mb-4 lg:mb-6">
+                                ${post.tags.map(tag => `<span class="bg-gray-100 text-gray-600 px-2 lg:px-3 py-1 rounded-full text-xs lg:text-sm">#${tag}</span>`).join('')}
+                            </div>
+                            
+                            <div class="flex flex-wrap items-center gap-2 lg:gap-4 mb-4 lg:mb-6">
+                                <span class="font-medium text-sm lg:text-base">Partager :</span>
+                                <a href="#" class="text-sage hover:text-sage/80 p-2"><i class="fab fa-facebook-f"></i></a>
+                                <a href="#" class="text-sage hover:text-sage/80 p-2"><i class="fab fa-twitter"></i></a>
+                                <a href="#" class="text-sage hover:text-sage/80 p-2"><i class="fab fa-linkedin"></i></a>
+                            </div>
+                            
+                            <div class="bg-gray-50 rounded-lg p-4 lg:p-6">
+                                <h3 class="font-semibold mb-4 text-base lg:text-lg">Laisser un commentaire</h3>
+                                <form onsubmit="addComment(event, ${post.id})">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                                        <input type="text" placeholder="Nom" required class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-sm lg:text-base">
+                                        <input type="email" placeholder="Email" required class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent text-sm lg:text-base">
+                                    </div>
+                                    <textarea placeholder="Votre commentaire..." rows="4" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-transparent mb-4 text-sm lg:text-base"></textarea>
+                                    <button type="submit" class="w-full sm:w-auto bg-sage text-white px-6 py-2 rounded-lg hover:bg-sage/90 transition-colors text-sm lg:text-base">Publier le commentaire</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function addComment(event, postId) {
+            event.preventDefault();
+            showNotification('Commentaire soumis pour modération', 'success');
+            event.target.reset();
+        }
+
+        function subscribeNewsletter(event) {
+            event.preventDefault();
+            showNotification('Inscription réussie ! Merci de votre confiance.', 'success');
+            event.target.reset();
+        }
+
+        // Reservation function
+        function makeReservation(event) {
+            event.preventDefault();
+            showNotification('Réservation confirmée ! Vous recevrez un email de confirmation.', 'success');
+            event.target.reset();
+        }
+
+        // Contact function
+        function sendMessage(event) {
+            event.preventDefault();
+            showNotification('Message envoyé ! Nous vous répondrons dans les plus brefs délais.', 'success');
+            event.target.reset();
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-20 right-4 z-50 p-4 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 ${
+                type === 'success' ? 'bg-green-500 text-white' : 
+                type === 'error' ? 'bg-red-500 text-white' : 
+                'bg-sage text-white'
+            }`;
+            notification.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 5000);
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9632478fc464a8e8',t:'MTc1MzE4MDQwMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+</body>
+</html>
